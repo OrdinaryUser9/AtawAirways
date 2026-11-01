@@ -7,6 +7,10 @@ namespace AtawAirwaysApplication.Application.Abstractions.Repositories.AppUserRe
 
 public interface IAppUserReadRepository : IReadRepository<AppUser>
 {
+    AppUser? GetAppUserByIdWithPassengerDetails(Guid id);
+    Task<AppUser?> GetAppUserByIdWithPassengerDetailsAsync(Guid id, CancellationToken cancellationToken = default);
+    AppUser? GetAppUserByIdWithRoles(Guid id);
+    Task<AppUser?> GetAppUserByIdWithRolesAsync(Guid id, CancellationToken cancellationToken = default);
     AppUser? GetAppUserByUsernameWithRoles(string username);
     Task<AppUser?> GetAppUserByUsernameWithRolesAsync(string username, CancellationToken cancellationToken = default);
     AppUser? GetAppUserByEmailWithRoles(string email);

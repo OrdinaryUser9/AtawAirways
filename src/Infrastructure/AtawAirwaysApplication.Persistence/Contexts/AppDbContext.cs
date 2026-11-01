@@ -1,4 +1,5 @@
-﻿using AtawAirwaysApplication.Domain.Common.Interfaces;
+﻿using AtawAirwaysApplication.Domain.Common;
+using AtawAirwaysApplication.Domain.Common.Interfaces;
 using AtawAirwaysApplication.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -43,6 +44,33 @@ public class AppDbContext : DbContext
             modelBuilder.Entity(entityType.ClrType)
                 .HasQueryFilter(filter);
         }
+    }
+
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        var entries = ChangeTracker.Entries<BaseEntity>();
+
+        foreach(var entry in entries)
+        {
+            if (entry.State == EntityState.Added)
+            {
+                entry.Entity.CreatedDate = DateTime.UtcNow;
+            }
+            else if (entry.State == EntityState.Modified)
+            {
+                entry.Entity.UpdatedDate = DateTime.UtcNow;
+
+                bool isNowDeleted = entry.Entity.IsDeleted;
+                bool wasPreviouslyDeleted = entry.OriginalValues.GetValue<bool>(nameof(BaseEntity.IsDeleted));
+
+                if (isNowDeleted && !wasPreviouslyDeleted)
+                {
+                    entry.Entity.DeletedDate ??= DateTime.UtcNow;
+                }
+            }
+        }
+
+        return await base.SaveChangesAsync(cancellationToken);
     }
 
     public virtual DbSet<Aircraft> Aircrafts { get; set; }

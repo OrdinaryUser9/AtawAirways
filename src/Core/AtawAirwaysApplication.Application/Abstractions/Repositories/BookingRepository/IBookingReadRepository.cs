@@ -7,4 +7,5 @@ namespace AtawAirwaysApplication.Application.Abstractions.Repositories.BookingRe
 
 public interface IBookingReadRepository : IReadRepository<Booking>
 {
+    Task<bool> IsSeatAvailableAsync(Guid flightId, string seat, Guid bookingId, CancellationToken cancellationToken = default);
 }

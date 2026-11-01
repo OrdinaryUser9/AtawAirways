@@ -6,10 +6,8 @@ using System.Text;
 
 namespace AtawAirwaysApplication.Domain.Entities;
 
-public class Aircraft : IEntity
+public class Aircraft : BaseEntity
 {
-    public Guid Id { get; set; }
-    public bool IsDeleted { get; set; } = false;
     public string RegistrationNumber { get; set; }
     public string Model { get; set; }
     public string Manufacturer { get; set; }

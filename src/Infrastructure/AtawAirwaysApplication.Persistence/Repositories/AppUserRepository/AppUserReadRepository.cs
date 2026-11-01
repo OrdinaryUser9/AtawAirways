@@ -13,6 +13,34 @@ public class AppUserReadRepository(AppDbContext context) :
     ReadRepository<AppUser>(context),
     IAppUserReadRepository
 {
+    public AppUser? GetAppUserByIdWithPassengerDetails(Guid id)
+    {
+        return Table
+            .Include(x => x.Passenger)
+            .FirstOrDefault(x => x.Id == id);
+    }
+
+    public Task<AppUser?> GetAppUserByIdWithPassengerDetailsAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return Table
+            .Include(x => x.Passenger)
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    }
+
+    public AppUser? GetAppUserByIdWithRoles(Guid id)
+    {
+        return Table
+            .Include(u => u.AppRoles)
+            .FirstOrDefault(x => x.Id== id);
+    }
+
+    public async Task<AppUser?> GetAppUserByIdWithRolesAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await Table
+            .Include(u => u.AppRoles)
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+    }
+
     public AppUser? GetAppUserByUsernameWithRoles(string username)
     {
         return Table

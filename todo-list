@@ -1,17 +1,25 @@
+ApiVersions
 AutoMapper
 Payment System
 SignalR
 Caching (Redis)
+Quartz (Job)
 
 Notes:
+- (URGENT!!!) tracking should be added in the repository methods, such as AppUserReadRepository
+- (URGENT) Emails should have a proper HTML body in Register, ChangeEmail, ChangePassword, 
+													DeactivateAccount, DeleteAccount, CreateBooking,
+													DeleteBooking, UpdateBooking, CheckInBooking,
+													ChangeFlight, ChangeSeat, 
 - Refresh Token's expiration time is not changed after acquiring a new one via RefreshTokenCommand
 - (Optional) File order for CQRS seems to messed up. It should be *EntityName*/Commands&Queries instead
 - ForgotPassword is to be implemented properly with logger/reset link
-- Emails should have a proper HTML body in Register, ChangeEmail, ChangePassword, DeactivateAccount, DeleteAccount
 - (Deprecated) VerifyEmail's validator is redundant
 - VerifyEmail was discarded, corresponding AppUser fields removed
 - (Check) IEntity introduced to repositories
 - Aircraft may be divided into 2 distinct classes, with one of them containing static data
 - Global query filter in AppUserConfiguration may be redundant
 - (Caveat) global query filter in OnModelCreating was written - with AI, without understadning
-
+- (Discarded) DTOs were used for some queries instead of *QueryName*Response
+- AppUser's GetList query may be reimplemented
+- GetById AppUser query was refactored (old version is still in the code and commented out)

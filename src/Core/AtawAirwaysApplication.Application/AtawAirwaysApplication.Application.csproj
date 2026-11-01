@@ -18,8 +18,4 @@
     <ProjectReference Include="..\AtawAirwaysApplication.Domain\AtawAirwaysApplication.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Features\Queries\" />
-  </ItemGroup>
-
 </Project>

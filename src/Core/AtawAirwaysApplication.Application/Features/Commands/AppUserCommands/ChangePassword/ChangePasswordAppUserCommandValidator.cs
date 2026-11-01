@@ -9,6 +9,9 @@ public class ChangePasswordAppUserCommandValidator : AbstractValidator<ChangePas
 {
     public ChangePasswordAppUserCommandValidator()
     {
+        RuleFor(x => x.UserId)
+            .NotEmpty().WithMessage("ID is required.");
+
         RuleFor(x => x.NewPassword)
             .NotEmpty().WithMessage("Password is required.")
             .MinimumLength(8).WithMessage("Password must be at least 8 characters long.")

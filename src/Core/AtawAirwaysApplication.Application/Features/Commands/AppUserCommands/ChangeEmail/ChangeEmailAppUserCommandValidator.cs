@@ -9,6 +9,9 @@ public class ChangeEmailAppUserCommandValidator : AbstractValidator<ChangeEmailA
 {
     public ChangeEmailAppUserCommandValidator()
     {
+        RuleFor(x => x.UserId)
+            .NotEmpty().WithMessage("ID is required.");
+
         RuleFor(x => x.NewEmail)
             .NotEmpty().WithMessage("Email is required.")
             .EmailAddress().WithMessage("New email address is not valid");
