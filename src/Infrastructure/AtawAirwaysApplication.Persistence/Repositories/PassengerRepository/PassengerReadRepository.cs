@@ -32,4 +32,34 @@ public class PassengerReadRepository(AppDbContext context) :
     {
         return await Table.FirstOrDefaultAsync(x => x.Email == email, cancellationToken);
     }
+
+    public bool IsEmailUnique(string email, Guid? excludePassengerId = null)
+    {
+        return !Table
+            .Any(p => p.Email == email &&
+                    (!excludePassengerId.HasValue || p.Id != excludePassengerId.Value));
+    }
+
+    public async Task<bool> IsEmailUniqueAsync(string email, Guid? excludePassengerId = null, CancellationToken cancellationToken = default)
+    {
+        return !await Table
+            .AnyAsync(p => p.Email == email &&
+                           (!excludePassengerId.HasValue || p.Id != excludePassengerId.Value),
+                      cancellationToken);
+    }
+
+    public bool IsPassportUnique(string passportNumber, Guid? excludePassengerId = null)
+    {
+        return !Table
+            .Any(p => p.PassportNumber == passportNumber &&
+                    (!excludePassengerId.HasValue || p.Id != excludePassengerId.Value));
+    }
+
+    public async Task<bool> IsPassportUniqueAsync(string passportNumber, Guid? excludePassengerId = null, CancellationToken cancellationToken = default)
+    {
+        return !await Table
+            .AnyAsync(p => p.PassportNumber == passportNumber &&
+                           (!excludePassengerId.HasValue || p.Id != excludePassengerId.Value),
+                      cancellationToken);
+    }
 }

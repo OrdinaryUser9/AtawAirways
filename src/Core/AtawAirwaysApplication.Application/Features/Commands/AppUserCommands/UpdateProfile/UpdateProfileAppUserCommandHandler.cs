@@ -25,8 +25,8 @@ internal class UpdateProfileAppUserCommandHandler(IAppUserReadRepository appUser
             return new ErrorDataResult<UpdateProfileAppUserCommandResponse>(HttpStatusCode.NotFound);
 
         {
-            findUser.FirstName = request.FirstName;
-            findUser.LastName = request.LastName;
+            findUser.FirstName = request.FirstName.Trim();
+            findUser.LastName = request.LastName.Trim();
             findUser.PassengerId = request.PassengerId;
         }
 

@@ -7,6 +7,10 @@ namespace AtawAirwaysApplication.Application.Abstractions.Repositories.Passenger
 
 public interface IPassengerReadRepository : IReadRepository<Passenger>
 {
+    bool IsEmailUnique(string email, Guid? excludePassengerId = null);
+    Task<bool> IsEmailUniqueAsync(string email, Guid? excludePassengerId = null, CancellationToken cancellationToken = default);
+    bool IsPassportUnique(string passportNumber, Guid? excludePassengerId = null);
+    Task<bool> IsPassportUniqueAsync(string passportNumber, Guid? excludePassengerId = null, CancellationToken cancellationToken = default);
     Passenger? GetPassengerByPassport(string passportNumber);
     Task<Passenger?> GetPassengerByPassportAsync(string passportNumber, CancellationToken cancellationToken = default);
     Passenger? GetPassengerByEmail(string email);

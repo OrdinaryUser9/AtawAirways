@@ -32,7 +32,7 @@ internal class CheckInBookingCommandHandler(
             return new ErrorResult(HttpStatusCode.NotFound);
 
         if(booking.IsCheckedIn)
-            return new ErrorResult(HttpStatusCode.BadRequest);
+            return new ErrorResult(HttpStatusCode.BadRequest, "You are already checked in.");
 
         {
             booking.IsCheckedIn = true;

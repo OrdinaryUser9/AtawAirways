@@ -17,8 +17,8 @@ public interface IAppUserReadRepository : IReadRepository<AppUser>
     Task<AppUser?> GetAppUserByEmailWithRolesAsync(string email, CancellationToken cancellationToken = default);
     AppUser? GetAppUserByRefreshTokenWithRoles(string refreshToken);
     Task<AppUser?> GetAppUserByRefreshTokenWithRolesAsync(string refreshToken, CancellationToken cancellationToken = default);
-    bool AppUserExistsByEmail(string email);
-    Task<bool> AppUserExistsByEmailAsync(string email, CancellationToken cancellationToken = default);
-    bool AppUserExistsByUsername(string username);
-    Task<bool> AppUserExistsByUsernameAsync(string username, CancellationToken cancellationToken = default);
+    bool IsEmailUnique(string email, Guid? excludeAppUserId = null);
+    Task<bool> IsEmailUniqueAsync(string email, Guid? excludeAppUserId = null, CancellationToken cancellationToken = default);
+    bool IsUsernameUnique(string username, Guid? excludeAppUserId = null);
+    Task<bool> IsUsernameUniqueAsync(string username, Guid? excludeAppUserId = null, CancellationToken cancellationToken = default);
 }

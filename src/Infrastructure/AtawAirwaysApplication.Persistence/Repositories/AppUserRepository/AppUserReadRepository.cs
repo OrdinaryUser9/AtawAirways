@@ -83,27 +83,33 @@ public class AppUserReadRepository(AppDbContext context) :
             .FirstOrDefaultAsync(x => x.RefreshToken == refreshToken, cancellationToken);
     }
 
-    public bool AppUserExistsByEmail(string email)
+    public bool IsEmailUnique(string email, Guid? excludeAppUserId = null)
     {
-        return Table
-            .Any(x => x.Email == email);
+        return !Table
+            .Any(u => u.Email == email &&
+                    (!excludeAppUserId.HasValue || u.Id != excludeAppUserId.Value));
     }
 
-    public async Task<bool> AppUserExistsByEmailAsync(string email, CancellationToken cancellationToken = default)
+    public async Task<bool> IsEmailUniqueAsync(string email, Guid? excludeAppUserId = null, CancellationToken cancellationToken = default)
     {
-        return await Table
-            .AnyAsync(x => x.Email == email, cancellationToken);
+        return !await Table
+            .AnyAsync(u => u.Email == email &&
+                           (!excludeAppUserId.HasValue || u.Id != excludeAppUserId.Value),
+                           cancellationToken);
     }
 
-    public bool AppUserExistsByUsername(string username)
+    public bool IsUsernameUnique(string username, Guid? excludeAppUserId = null)
     {
-        return Table
-            .Any(x => x.Username == username);
+        return !Table
+            .Any(u => u.Username == username &&
+                    (!excludeAppUserId.HasValue || u.Id != excludeAppUserId.Value));
     }
 
-    public async Task<bool> AppUserExistsByUsernameAsync(string username, CancellationToken cancellationToken = default)
+    public async Task<bool> IsUsernameUniqueAsync(string username, Guid? excludeAppUserId = null, CancellationToken cancellationToken = default)
     {
-        return await Table
-            .AnyAsync(x => x.Username == username, cancellationToken);
+        return !await Table
+            .AnyAsync(u => u.Username == username &&
+                           (!excludeAppUserId.HasValue || u.Id != excludeAppUserId.Value),
+                           cancellationToken);
     }
 }

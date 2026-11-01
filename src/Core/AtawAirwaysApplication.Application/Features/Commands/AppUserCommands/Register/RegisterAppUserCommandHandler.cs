@@ -2,6 +2,7 @@
 using AtawAirwaysApplication.Application.Abstractions.Repositories.AppUserRepository;
 using AtawAirwaysApplication.Application.Abstractions.Services;
 using AtawAirwaysApplication.Application.Abstractions.UnitOfWorks;
+using AtawAirwaysApplication.Application.Features.Commands.AppUserCommands.ChangeEmail;
 using AtawAirwaysApplication.Application.Utilities.Results.Abstract;
 using AtawAirwaysApplication.Application.Utilities.Results.Conrete.ErrorResults;
 using AtawAirwaysApplication.Application.Utilities.Results.Conrete.SuccessResults;
@@ -9,6 +10,7 @@ using AtawAirwaysApplication.Application.Utilities.Security.Hashing;
 using AtawAirwaysApplication.Domain.Entities;
 using MediatR;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -16,61 +18,55 @@ using System.Text;
 
 namespace AtawAirwaysApplication.Application.Features.Commands.AppUserCommands.Register;
 
-internal sealed class RegisterAppUserCommandHandler(IAppUserWriteRepository appUserWriteRepository,
+internal class ChangeEmailAppUserCommandHandler(
     IAppUserReadRepository appUserReadRepository,
-    IAppRoleReadRepository appRoleReadRepository,
-    IUnitOfWork unitOfWork,
     IEmailService emailService,
-    IConfiguration configuration) :
-    IRequestHandler<RegisterAppUserCommandRequest, IResult>
+    IUnitOfWork unitOfWork,
+    ILogger<ChangeEmailAppUserCommandHandler> logger) : IRequestHandler<ChangeEmailAppUserCommandRequest, IResult>
 {
-    public async Task<IResult> Handle(RegisterAppUserCommandRequest request, CancellationToken cancellationToken)
+    public async Task<IResult> Handle(ChangeEmailAppUserCommandRequest request, CancellationToken cancellationToken)
     {
-        if(await appUserReadRepository
-            .AppUserExistsByEmailAsync(request.Email, cancellationToken))
-            return new ErrorResult(
-                HttpStatusCode.Conflict,
-                "Email is already registered.");
+        AppUser? findUser = await appUserReadRepository.GetByIdAsync(request.UserId, cancellationToken);
 
-        if(await appUserReadRepository
-            .AppUserExistsByUsernameAsync(request.Username, cancellationToken))
-            return new ErrorResult(
-                HttpStatusCode.Conflict, 
-                "Username is already taken.");
-
-        byte[] passwordHash, passwordSalt;
-
-        HashingHelper.CreatePasswordHash(request.Password, out passwordHash, out passwordSalt);
-
-        AppUser user = new()
+        if (findUser is null)
         {
-            FirstName = request.FirstName,
-            LastName = request.LastName,
-            Username = request.Username,
-            Email = request.Email,
-            PasswordHash = passwordHash,
-            PasswordSalt = passwordSalt
-        };
+            logger.LogWarning("Email change failed: AppUser with ID {UserId} was not found.", request.UserId);
+            return new ErrorResult(HttpStatusCode.NotFound);
+        }
 
-        AppRole? defaultRole = await appRoleReadRepository
-            .GetAppRoleByNameAsync(configuration["DefaultRoleName"] ?? "User", cancellationToken);
+        string normalizedNewEmail = request.NewEmail.Trim().ToLowerInvariant();
 
+        bool isEmailUnique = await appUserReadRepository.IsEmailUniqueAsync(normalizedNewEmail, request.UserId, cancellationToken);
+        if (!isEmailUnique)
+        {
+            logger.LogWarning("Email change failed: Email {NewEmail} is already taken by another user.", normalizedNewEmail);
+            return new ErrorResult(HttpStatusCode.Conflict);
+        }
 
-        if (defaultRole is null)
-            return new ErrorResult(
-                HttpStatusCode.InternalServerError,
-                "Server problem: Default role was not found");
+        string previousEmail = findUser.Email;
+        findUser.Email = normalizedNewEmail;
 
-        user.AppRoles.Add(defaultRole);
-
-        await appUserWriteRepository.AddAsync(user, cancellationToken);
         await unitOfWork.SaveAsync(cancellationToken);
 
-        await emailService.SendEmail(request.Email, 
-            "Explore the world's best places with us - Ataw Airways",
-            "<h1>TEXT</h1>",
-            cancellationToken);
+        logger.LogInformation("Successfully changed email for AppUser {UserId} from {OldEmail} to {NewEmail}.",
+            findUser.Id, previousEmail, findUser.Email);
 
-        return new SuccessResult(HttpStatusCode.Created);
+        try
+        {
+            await emailService.SendEmail(
+                findUser.Email,
+                "Your email address was changed - Ataw Airways",
+                $"<h1>Email Address Updated</h1><p>Your email address for Ataw Airways has been successfully updated to <strong>{findUser.Email}</strong>.</p>",
+                cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex,
+                "Failed to send email change confirmation email. UserId: {UserId}, Email: {Email}",
+                findUser.Id,
+                findUser.Email);
+        }
+
+        return new SuccessResult(HttpStatusCode.OK);
     }
 }

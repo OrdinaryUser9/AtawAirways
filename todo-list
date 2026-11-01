@@ -6,14 +6,18 @@ Caching (Redis)
 Quartz (Job)
 
 Notes:
-- (URGENT!!!) tracking should be added in the repository methods, such as AppUserReadRepository
-- (URGENT) Emails should have a proper HTML body in Register, ChangeEmail, ChangePassword, 
+- (URGENT!) Tracking should be added in the repository methods, such as AppUserReadRepository
+- (URGENT!) Loggers should be added to all commands and queries in the handlers
+- (URGENT!) ForgotPassword is to be implemented properly with logger/reset link
+- (URGENT!) Emails should have a proper HTML body in Register, ChangeEmail, ChangePassword, 
 													DeactivateAccount, DeleteAccount, CreateBooking,
 													DeleteBooking, UpdateBooking, CheckInBooking,
 													ChangeFlight, ChangeSeat, 
+
+- (Approach) FluentValidation only for syntactic validation, not for database checks
+- CrewMember is a junction table, that is why it has no separate command/query handlers
 - Refresh Token's expiration time is not changed after acquiring a new one via RefreshTokenCommand
 - (Optional) File order for CQRS seems to messed up. It should be *EntityName*/Commands&Queries instead
-- ForgotPassword is to be implemented properly with logger/reset link
 - (Deprecated) VerifyEmail's validator is redundant
 - VerifyEmail was discarded, corresponding AppUser fields removed
 - (Check) IEntity introduced to repositories

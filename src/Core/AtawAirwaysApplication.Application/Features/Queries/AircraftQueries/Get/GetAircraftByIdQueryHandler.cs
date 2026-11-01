@@ -32,6 +32,6 @@ internal class GetAircraftByIdQueryHandler(IAircraftReadRepository aircraftReadR
             PassengerCapacity: findAircraft.PassengerCapacity,
             TankCapacity: findAircraft.TankCapacity);
 
-        return new SuccessDataResult<GetAircraftByIdQueryResponse>(response, HttpStatusCode.NotFound);
+        return new SuccessDataResult<GetAircraftByIdQueryResponse>(response, HttpStatusCode.OK);
     }
 }

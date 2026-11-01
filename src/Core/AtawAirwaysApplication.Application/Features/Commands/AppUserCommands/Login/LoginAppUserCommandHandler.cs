@@ -46,9 +46,11 @@ internal sealed class LoginAppUserCommandHandler(IAppUserReadRepository appUserR
             userRoles, 
             Convert.ToInt32(configuration["Jwt:AccessTokenExpiration"]));
 
-        findUser.RefreshToken = token.RefreshToken;
-        findUser.RefreshTokenExpiration = DateTime.UtcNow.AddMonths(
-            Convert.ToInt32(configuration["Jwt:RefreshTokenExpiration"]));
+        {
+            findUser.RefreshToken = token.RefreshToken;
+            findUser.RefreshTokenExpiration = DateTime.UtcNow.AddMonths(
+                Convert.ToInt32(configuration["Jwt:RefreshTokenExpiration"]));
+        }
 
         LoginAppUserCommandResponse response = new(
                 AccessToken: token.AccessToken,
